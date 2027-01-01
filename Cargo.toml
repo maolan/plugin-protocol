@@ -1,18 +1,17 @@
 [package]
 name = "maolan-plugin-protocol"
-version = "0.0.21"
+version = "0.0.22"
 edition = "2024"
 description = "Shared protocol types for Maolan out-of-process plugin hosting"
-authors = ["Maolan Team"]
-license = "BSD-2-Clause"
-repository = "https://github.com/maolan/plugin-protocol"
-homepage = "https://maolan.rs"
 readme = "README.md"
-keywords = ["audio", "plugin", "daw", "ipc", "shm"]
+homepage = "https://maolan.rs"
+repository = "https://github.com/maolan/plugin-protocol"
+license = "BSD-2-Clause"
+keywords = ["audio", "daw", "ipc", "plugin", "shm"]
 categories = ["multimedia::audio"]
 
-[dependencies]
+[target."cfg(unix)".dependencies]
 libc = "0.2"
 
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
