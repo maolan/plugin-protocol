@@ -194,18 +194,18 @@ impl EventPair {
 
         let daw_to_host = unsafe { CreateEventW(std::ptr::null_mut(), 0, 0, d2h_wide.as_ptr()) };
         if daw_to_host.is_null() {
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("CreateEventW failed: {}", unsafe { GetLastError() }),
-            ));
+            return Err(io::Error::other(format!(
+                "CreateEventW failed: {}",
+                unsafe { GetLastError() }
+            )));
         }
         let host_to_daw = unsafe { CreateEventW(std::ptr::null_mut(), 0, 0, h2d_wide.as_ptr()) };
         if host_to_daw.is_null() {
             unsafe { windows_sys::Win32::Foundation::CloseHandle(daw_to_host) };
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("CreateEventW failed: {}", unsafe { GetLastError() }),
-            ));
+            return Err(io::Error::other(format!(
+                "CreateEventW failed: {}",
+                unsafe { GetLastError() }
+            )));
         }
 
         Ok(Self {
@@ -238,10 +238,9 @@ impl EventPair {
             )
         };
         if daw_to_host.is_null() {
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("OpenEventW failed: {}", unsafe { GetLastError() }),
-            ));
+            return Err(io::Error::other(format!("OpenEventW failed: {}", unsafe {
+                GetLastError()
+            })));
         }
         let host_to_daw = unsafe {
             OpenEventW(
@@ -252,10 +251,9 @@ impl EventPair {
         };
         if host_to_daw.is_null() {
             unsafe { windows_sys::Win32::Foundation::CloseHandle(daw_to_host) };
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("OpenEventW failed: {}", unsafe { GetLastError() }),
-            ));
+            return Err(io::Error::other(format!("OpenEventW failed: {}", unsafe {
+                GetLastError()
+            })));
         }
 
         Ok(Self {
@@ -279,10 +277,9 @@ impl EventPair {
         use windows_sys::Win32::Foundation::GetLastError;
         use windows_sys::Win32::System::Threading::SetEvent;
         if unsafe { SetEvent(self.daw_to_host) } == 0 {
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("SetEvent failed: {}", unsafe { GetLastError() }),
-            ));
+            return Err(io::Error::other(format!("SetEvent failed: {}", unsafe {
+                GetLastError()
+            })));
         }
         Ok(())
     }
@@ -333,12 +330,10 @@ impl EventPair {
                     "MsgWaitForMultipleObjects timeout",
                 ));
             } else {
-                return Err(io::Error::new(
-                    io::ErrorKind::Other,
-                    format!("MsgWaitForMultipleObjects failed: {}", unsafe {
-                        GetLastError()
-                    }),
-                ));
+                return Err(io::Error::other(format!(
+                    "MsgWaitForMultipleObjects failed: {}",
+                    unsafe { GetLastError() }
+                )));
             }
         }
     }
@@ -348,10 +343,9 @@ impl EventPair {
         use windows_sys::Win32::Foundation::GetLastError;
         use windows_sys::Win32::System::Threading::SetEvent;
         if unsafe { SetEvent(self.host_to_daw) } == 0 {
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("SetEvent failed: {}", unsafe { GetLastError() }),
-            ));
+            return Err(io::Error::other(format!("SetEvent failed: {}", unsafe {
+                GetLastError()
+            })));
         }
         Ok(())
     }
@@ -376,10 +370,10 @@ impl EventPair {
                 "WaitForSingleObject timeout",
             ))
         } else {
-            Err(io::Error::new(
-                io::ErrorKind::Other,
-                format!("WaitForSingleObject failed: {}", unsafe { GetLastError() }),
-            ))
+            Err(io::Error::other(format!(
+                "WaitForSingleObject failed: {}",
+                unsafe { GetLastError() }
+            )))
         }
     }
 }

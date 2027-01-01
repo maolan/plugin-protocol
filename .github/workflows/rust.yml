@@ -49,3 +49,82 @@ jobs:
 
       - name: Run full test suite under Miri
         run: cargo miri test --all-targets --all-features --no-fail-fast
+
+  lint-and-test-freebsd:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_HOME: ${{ github.workspace }}/.ci-cache/cargo
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.ci-cache/target
+      RUSTUP_HOME: ${{ github.workspace }}/.ci-cache/rustup
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache Cargo dependencies and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: freebsd-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: freebsd-cargo-
+
+      - name: Test in FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          envs: CARGO_HOME CARGO_TARGET_DIR CARGO_TERM_COLOR RUSTUP_HOME
+          sync: rsync
+          copyback: true
+          cache-after-prepare: true
+          prepare: |
+            pkg install -y rustup-init pkgconf libX11
+          run: |
+            export PATH="$CARGO_HOME/bin:$PATH"
+            if [ ! -x "$CARGO_HOME/bin/cargo" ]; then
+              rustup-init -y --no-modify-path --profile minimal --default-toolchain none
+            fi
+            rustup toolchain install nightly --profile minimal --component rustfmt,clippy,miri
+            rustup default nightly
+            echo "=== Checking formating ==="
+            cargo fmt --check
+            echo "=== Checking clippy ==="
+            cargo clippy --all-targets -- -D warnings
+            echo "=== Running tests ==="
+            cargo test --all-targets
+            echo "=== Installing cargo-audit ==="
+            cargo install cargo-audit
+            echo "=== Running dependency audit ==="
+            cargo audit
+            echo "=== Setting up Miri ==="
+            cargo miri setup
+            echo "=== Running tests under Miri ==="
+            cargo miri test --all-targets --all-features --no-fail-fast
+
+  lint-and-test-openbsd:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_HOME: ${{ github.workspace }}/.ci-cache/cargo
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.ci-cache/target
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache Cargo dependencies and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: openbsd-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: openbsd-cargo-
+
+      - name: Test in OpenBSD
+        uses: vmactions/openbsd-vm@v1
+        with:
+          envs: CARGO_HOME CARGO_TARGET_DIR CARGO_TERM_COLOR
+          sync: rsync
+          copyback: true
+          cache-after-prepare: true
+          prepare: |
+            pkg_add -I rust rust-clippy rust-rustfmt pkgconf
+          run: |
+            echo "=== Checking formating ==="
+            cargo fmt --check
+            echo "=== Checking clippy ==="
+            cargo clippy --all-targets -- -D warnings
+            echo "=== Running tests ==="
+            cargo test --all-targets

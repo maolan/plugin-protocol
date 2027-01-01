@@ -24,7 +24,7 @@ pub const MAGIC: u32 = 0x4D41_4F4C;
 ///   completion event byte (which would otherwise accumulate in the pipe).
 ///
 /// Version 8: Added Cocoa GUI parent API tag and AudioUnit parameter request.
-pub const VERSION: u32 = 8;
+pub const VERSION: u32 = 9;
 
 /// Maximum number of audio channels (main + sidechain combined).
 pub const MAX_CHANNELS: usize = 32;
@@ -857,6 +857,9 @@ pub const REQUEST_CLAP_AUDIO_PORTS: u32 = 12;
 
 /// Request type: enumerate AudioUnit parameters (address, name, min, max, default).
 pub const REQUEST_AU_PARAMETERS: u32 = 13;
+
+/// Request type: flush queued CLAP parameter events without processing audio.
+pub const REQUEST_CLAP_FLUSH_PARAMS: u32 = 14;
 
 // --- Static assertions for sizes ---
 
