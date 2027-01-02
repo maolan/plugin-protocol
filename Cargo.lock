@@ -10,7 +10,7 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "maolan-plugin-protocol"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "libc",
  "windows-sys",
