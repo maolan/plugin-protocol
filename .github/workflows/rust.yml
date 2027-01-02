@@ -84,14 +84,15 @@ jobs:
             rustup default nightly
             echo "=== Checking formating ==="
             cargo fmt --check
+            echo "=== Installing cargo-audit ==="
+            cargo install cargo-audit
+            rm -rf .ci-cache/cargo/advisory-db
+            echo "=== Running dependency audit ==="
+            cargo audit
             echo "=== Checking clippy ==="
             cargo clippy --all-targets -- -D warnings
             echo "=== Running tests ==="
             cargo test --all-targets
-            echo "=== Installing cargo-audit ==="
-            cargo install cargo-audit
-            echo "=== Running dependency audit ==="
-            cargo audit
             echo "=== Setting up Miri ==="
             cargo miri setup
             echo "=== Running tests under Miri ==="
@@ -122,6 +123,10 @@ jobs:
           prepare: |
             pkg_add -I rust rust-clippy rust-rustfmt pkgconf
           run: |
+            echo "=== Installing cargo-audit ==="
+            cargo install cargo-audit
+            echo "=== Running dependency audit ==="
+            cargo audit
             echo "=== Checking formating ==="
             cargo fmt --check
             echo "=== Checking clippy ==="
